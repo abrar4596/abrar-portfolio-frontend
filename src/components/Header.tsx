@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X } from "lucide-react";
+import { setFullscreenOverlayOpen } from "@/lib/overlay-events";
 
 const NAV_ITEMS = [
   { label: "Services", href: "#services" },
@@ -28,6 +29,12 @@ export function Header() {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Let floating controls know when the full-screen drawer takes over.
+  useEffect(() => {
+    setFullscreenOverlayOpen(isMobileMenuOpen);
+    return () => setFullscreenOverlayOpen(false);
+  }, [isMobileMenuOpen]);
 
   return (
     <>

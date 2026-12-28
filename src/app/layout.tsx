@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Syne, Inter } from "next/font/google";
+import { ConnectButton } from "@/components/ConnectButton";
 import "./globals.css";
 
 const syne = Syne({
@@ -37,6 +38,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#050505] text-[#ffffff] font-inter">
         {children}
+        <ConnectButton />
       </body>
     </html>
   );
