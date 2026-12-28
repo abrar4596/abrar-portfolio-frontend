@@ -46,7 +46,7 @@ export function Header() {
             href="#"
             className="font-syne font-bold text-lg md:text-xl tracking-tight uppercase group flex items-center gap-2"
           >
-            <span>Full-Stack Engineer</span>
+            <span>KAlivate India</span>
             <span className="w-1.5 h-1.5 bg-white rounded-full group-hover:scale-150 transition-transform duration-300"></span>
           </a>
 

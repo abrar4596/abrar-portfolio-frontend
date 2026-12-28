@@ -259,7 +259,7 @@ export function Hero() {
           >
             <span className="w-8 h-[1px] bg-[#a3a3a3]"></span>
             <span className="text-[#a3a3a3] uppercase text-xs tracking-[0.2em] font-medium">
-              Mohammad Abrar Khan &mdash; Portfolio
+              Abrar Khan &mdash; Portfolio
             </span>
           </motion.div>
 

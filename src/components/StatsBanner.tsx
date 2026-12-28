@@ -3,10 +3,10 @@
 import { motion } from "framer-motion";
 
 const STATS = [
-  "MERN Stack Architecture",
-  "Technical Recruitment & Screening",
+  "AI-powered web solutions",
+  "E-commerce",
   "Cinematic Visuals",
-  "BSc Hons Computer Science",
+  "Digital transformation of businesses",
 ];
 
 export function StatsBanner() {
