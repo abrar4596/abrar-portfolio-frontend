@@ -11,3 +11,6 @@ node_modules
 .env.local
 .env.*.local
 !.env.example
+
+# Cloudinary local download artifacts (frames are served from Cloudinary CDN, not committed)
+public/BG_frames/*.png

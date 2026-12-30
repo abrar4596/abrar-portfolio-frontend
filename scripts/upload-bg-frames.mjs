@@ -103,7 +103,9 @@ for (const item of mapping) {
     uploaded += 1;
     console.log(`  [${uploaded}/${mapping.length}] ok   ${item.publicId}  (${result.secure_url})`);
   } catch (error) {
-    fail(`Upload failed for ${item.file}: ${error?.message || error}`);
+    const detail = error?.error?.message || error?.message || String(error);
+    const code = error?.http_code ? ` (HTTP ${error.http_code})` : "";
+    fail(`Upload failed for ${item.file}${code}: ${detail}`);
   }
 }
 
