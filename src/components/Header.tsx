@@ -51,9 +51,21 @@ export function Header() {
           {/* Logo */}
           <a
             href="#"
+            aria-label="KAlivate India"
             className="font-syne font-bold text-lg md:text-xl tracking-tight uppercase group flex items-center gap-2"
           >
-            <span>KAlivate India</span>
+            {/* Animated brand text — screen readers use aria-label above */}
+            <span aria-hidden="true" className="flex items-baseline">
+              {/* 3-D flip slot: "KA" on front, "E" on back */}
+              <span className="brand-flip-perspective">
+                <span className="brand-flip-rotor">
+                  <span className="brand-flip-front">KA</span>
+                  <span className="brand-flip-back">E</span>
+                </span>
+              </span>
+              {/* Static suffix — never moves */}
+              <span>livate India</span>
+            </span>
             <span className="w-1.5 h-1.5 bg-white rounded-full group-hover:scale-150 transition-transform duration-300"></span>
           </a>
 

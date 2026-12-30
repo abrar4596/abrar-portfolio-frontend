@@ -49,3 +49,88 @@ body {
   letter-spacing: -0.06em;
 }
 
+/* ─── Navbar brand 3D flip: "KA" ↔ "E" ───────────────────────────────────── */
+
+/*
+ * .brand-flip-perspective
+ *   Provides the 3D viewport for the rotating slot.
+ *   display:inline-grid keeps the outer container inline so it sits flush
+ *   with the static suffix ".livate India" on the same text baseline.
+ */
+.brand-flip-perspective {
+  display: inline-grid;
+  perspective: 600px;
+  /* Vertically align to the text baseline of the sibling suffix span */
+  vertical-align: baseline;
+}
+
+/*
+ * .brand-flip-rotor
+ *   The element that physically rotates.  Both faces are stacked in the
+ *   same 1×1 grid cell so the wrapper never changes size during the spin.
+ *   The animation dwells on each face for ~40 % of the cycle so both
+ *   "KA" and "E" are comfortably readable.
+ *
+ *   Total cycle: 4 s
+ *     0 %  – 20 %   : KA visible (dwell)
+ *     20 % – 40 %   : rotate KA→E  (0°→180°)
+ *     40 % – 60 %   : E visible (dwell)
+ *     60 % – 80 %   : rotate E→KA  (180°→360°)
+ *     80 % – 100 %  : KA visible again (dwell / loop join)
+ */
+.brand-flip-rotor {
+  display: inline-grid;
+  transform-style: preserve-3d;
+  animation: brand-ka-flip 4s ease-in-out infinite;
+  /* will-change keeps the animation on the compositor thread */
+  will-change: transform;
+}
+
+@keyframes brand-ka-flip {
+  0%   { transform: rotateY(0deg);   }
+  20%  { transform: rotateY(0deg);   }   /* dwell on KA */
+  40%  { transform: rotateY(180deg); }   /* spin to E   */
+  60%  { transform: rotateY(180deg); }   /* dwell on E  */
+  80%  { transform: rotateY(360deg); }   /* spin back   */
+  100% { transform: rotateY(360deg); }   /* loop join   */
+}
+
+/*
+ * Both faces share the same grid cell (grid-area: 1 / 1) so the wrapper
+ * is sized to whichever face is wider ("KA" in Syne Bold) and the suffix
+ * never shifts.
+ */
+.brand-flip-front,
+.brand-flip-back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  /* Center the shorter "E" inside the KA-sized slot */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Front face: "KA" — faces viewer at 0° */
+.brand-flip-front {
+  /* inherits all typography from the parent <a>; nothing extra needed */
+}
+
+/* Back face: "E" — pre-rotated 180° so it reads correctly when facing viewer */
+.brand-flip-back {
+  transform: rotateY(180deg);
+}
+
+/* Respect the user's motion preference: show static "KA" with no animation */
+@media (prefers-reduced-motion: reduce) {
+  .brand-flip-rotor {
+    animation: none;
+    transform: rotateY(0deg);
+  }
+  .brand-flip-back {
+    display: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────── */
+
