@@ -23,6 +23,7 @@ export function Hero() {
 
   const [isLoaded, setIsLoaded] = useState(false);
   const [loadProgress, setLoadProgress] = useState(0);
+  const [frameLoadFailed, setFrameLoadFailed] = useState(false);
 
   // Helper function to build the frame URL
   const getFrameUrl = (index: number) => {
@@ -38,7 +39,8 @@ export function Hero() {
 
     const width = window.innerWidth;
     const height = window.innerHeight;
-    const dpr = window.devicePixelRatio || 1;
+    // Cap DPR at 2 — a 3× backing store triples GPU memory with no visible gain
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     // Set backing store dimensions to match device display resolution
     canvas.width = width * dpr;
@@ -52,12 +54,13 @@ export function Hero() {
   // Draw specific frame index to canvas with object-fit: cover math
   const drawFrame = (index: number) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas || canvas.width === 0 || canvas.height === 0) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     const img = imagesRef.current[index];
-    if (!img || !img.complete) return;
+    // naturalWidth === 0 means the image failed to load (complete is true for error too)
+    if (!img || !img.complete || img.naturalWidth === 0) return;
 
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -84,6 +87,7 @@ export function Hero() {
   // Phase 1: Preload frames in memory
   useEffect(() => {
     let loadedCount = 0;
+    let errorCount = 0;
     const loadedImages: HTMLImageElement[] = [];
 
     // Register GSAP ScrollTrigger
@@ -98,12 +102,17 @@ export function Hero() {
 
       if (loadedCount === FRAME_COUNT) {
         imagesRef.current = loadedImages;
+        // If every single frame failed, surface the static fallback instead
+        if (errorCount === FRAME_COUNT) {
+          setFrameLoadFailed(true);
+        }
         setIsLoaded(true);
       }
     };
 
     const handleImageError = (index: number) => {
       console.warn(`Failed to load frame ${index + FRAME_START_INDEX} at: ${getFrameUrl(index)}`);
+      errorCount++;
       // Count it anyway to prevent blocking the loader
       handleImageLoad();
     };
@@ -235,11 +244,20 @@ export function Hero() {
         )}
       </AnimatePresence>
 
-      {/* Canvas Element */}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 z-0 block w-full h-full object-cover select-none pointer-events-none"
-      />
+      {/* Canvas Element — hidden and replaced by static poster if all frames failed */}
+      {frameLoadFailed ? (
+        /* Static fallback: poster image or dark gradient so the section is never blank */
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none select-none"
+          style={{ backgroundImage: "url('/hero-bg.png')" }}
+        />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 z-0 block w-full h-full select-none pointer-events-none"
+        />
+      )}
 
       {/* Premium Cinematic Gradient Overlay */}
       <div className="absolute inset-0 z-10 bg-gradient-to-b from-[#050505]/40 via-[#050505]/60 to-[#050505] pointer-events-none" />
